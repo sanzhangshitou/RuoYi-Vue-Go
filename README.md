@@ -17,6 +17,7 @@
 | 能力 | 实现 |
 |---|---|
 | Web 框架 | [Gin](https://github.com/gin-gonic/gin) |
+| 配置 | [godotenv](https://github.com/joho/godotenv) 解析 `.env` + `config/*.go` 默认值 |
 | ORM | [GORM](https://gorm.io/) + MySQL |
 | 缓存 / 会话 | [go-redis](https://github.com/redis/go-redis) |
 | 认证 | [golang-jwt](https://github.com/golang-jwt/jwt)（HS512） |
@@ -74,8 +75,10 @@ go run main.go
 配置优先级（后者覆盖前者）：
 
 ```
-config/*.go 默认值  →  项目根目录 .env  →  操作系统环境变量
+config/*.go 默认值  →  项目根目录 .env（godotenv 解析）  →  操作系统环境变量
 ```
+
+`.env` 不存在时静默使用默认值；已存在的系统环境变量不会被 `.env` 覆盖。
 
 常用配置项（详见 [.env.example](.env.example)）：
 

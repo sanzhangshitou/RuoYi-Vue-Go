@@ -1,11 +1,20 @@
 package config
 
-import "testing"
+import (
+	"os"
+	"testing"
+)
 
-// TestLoad 验证配置加载顺序：默认值 -> .env -> 系统环境变量
+// TestLoad 验证配置加载顺序：默认值 -> .env（godotenv 解析）-> 系统环境变量
 func TestLoad(t *testing.T) {
-	// 切换到临时目录，避免受项目根目录 .env 影响，专注验证默认值与环境变量覆盖
+	// 切换到临时目录，避免受项目根目录 .env 影响
 	t.Chdir(t.TempDir())
+
+	// 写入临时 .env：应覆盖默认值，但不得覆盖已存在的系统环境变量
+	envContent := "# 临时 .env\nDB_HOST=env-host\nDB_DATABASE=env_db\nDB_PORT=3399\nAPP_CAPTCHA_TYPE=char\n"
+	if err := os.WriteFile(".env", []byte(envContent), 0o644); err != nil {
+		t.Fatalf("写入临时 .env 失败: %v", err)
+	}
 
 	// 系统环境变量优先级最高：覆盖 .env 与默认值
 	t.Setenv("DB_PORT", "3310")
@@ -13,44 +22,31 @@ func TestLoad(t *testing.T) {
 
 	Load()
 
-	// 默认值
-	if got := DbConfig().Master.Host; got != "localhost" {
-		t.Errorf("DB_HOST 期望 localhost，实际 %q", got)
+	// .env 覆盖默认值
+	if got := DbConfig().Master.Host; got != "env-host" {
+		t.Errorf("DB_HOST 期望 env-host（.env 覆盖），实际 %q", got)
 	}
+	if got := DbConfig().Master.Database; got != "env_db" {
+		t.Errorf("DB_DATABASE 期望 env_db（.env 覆盖），实际 %q", got)
+	}
+	if got := AppConfig().Ruoyi.CaptchaType; got != "char" {
+		t.Errorf("APP_CAPTCHA_TYPE 期望 char（.env 覆盖），实际 %q", got)
+	}
+	// 默认值
 	if got := DbConfig().Master.MaxOpenConns; got != 20 {
 		t.Errorf("DB_MAX_OPEN_CONNS 期望 20，实际 %d", got)
 	}
-	// 环境变量覆盖
-	if got := DbConfig().Master.Port; got != 3310 {
-		t.Errorf("DB_PORT 期望 3310（环境变量覆盖），实际 %d", got)
-	}
-	if got := AppConfig().Server.Port; got != 9090 {
-		t.Errorf("SERVER_PORT 期望 9090（环境变量覆盖），实际 %d", got)
-	}
-	// 其他配置项
 	if got := TokenConfig().Header; got != "Authorization" {
 		t.Errorf("TOKEN_HEADER 期望 Authorization，实际 %q", got)
 	}
 	if got := RedisConfig().Port; got != 6379 {
 		t.Errorf("REDIS_PORT 期望 6379，实际 %d", got)
 	}
-	if got := AppConfig().Ruoyi.CaptchaType; got != "math" {
-		t.Errorf("APP_CAPTCHA_TYPE 期望 math，实际 %q", got)
+	// 系统环境变量覆盖 .env
+	if got := DbConfig().Master.Port; got != 3310 {
+		t.Errorf("DB_PORT 期望 3310（系统环境变量覆盖），实际 %d", got)
 	}
-}
-
-// TestParseEnvValue 验证 .env 值解析
-func TestParseEnvValue(t *testing.T) {
-	cases := map[string]string{
-		"plain":      "plain",
-		`"quoted"`:   "quoted",
-		`'single'`:   "single",
-		"value # 注释": "value",
-		`"a\nb"`:     "a\nb",
-	}
-	for input, expect := range cases {
-		if got := parseEnvValue(input); got != expect {
-			t.Errorf("parseEnvValue(%q) = %q，期望 %q", input, got, expect)
-		}
+	if got := AppConfig().Server.Port; got != 9090 {
+		t.Errorf("SERVER_PORT 期望 9090（系统环境变量覆盖），实际 %d", got)
 	}
 }
