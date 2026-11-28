@@ -14,8 +14,8 @@ import (
 	"ruoyi/app/Support/response"
 )
 
-// dictQueryParams 字典查询附加参数（对应 params[beginTime]/params[endTime]）
-func dictQueryParams(c *gin.Context) map[string]string {
+// rangeQueryParams 查询附加时间参数（对应 params[beginTime]/params[endTime]）
+func rangeQueryParams(c *gin.Context) map[string]string {
 	return map[string]string{
 		"beginTime": c.Query("params[beginTime]"),
 		"endTime":   c.Query("params[endTime]"),
@@ -28,7 +28,7 @@ func SysDictTypeList(c *gin.Context) {
 	_ = c.ShouldBind(&q)
 
 	svc := services.NewDictTypeService()
-	list, err := svc.SelectDictTypeList(&q, dictQueryParams(c))
+	list, err := svc.SelectDictTypeList(&q, rangeQueryParams(c))
 	if err != nil {
 		panic(exception.NewBizError(err.Error()))
 	}
@@ -56,7 +56,7 @@ func SysDictTypeExport(c *gin.Context) {
 	_ = c.ShouldBind(&q)
 
 	svc := services.NewDictTypeService()
-	list, err := svc.SelectDictTypeList(&q, dictQueryParams(c))
+	list, err := svc.SelectDictTypeList(&q, rangeQueryParams(c))
 	if err != nil {
 		panic(exception.NewBizError(err.Error()))
 	}

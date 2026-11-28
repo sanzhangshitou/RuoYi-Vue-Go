@@ -20,7 +20,7 @@ func SysConfigList(c *gin.Context) {
 	_ = c.ShouldBind(&q)
 
 	svc := services.ConfigServiceInstance()
-	list, err := svc.SelectConfigList(&q)
+	list, err := svc.SelectConfigList(&q, rangeQueryParams(c))
 	if err != nil {
 		panic(exception.NewBizError(err.Error()))
 	}
@@ -48,7 +48,7 @@ func SysConfigExport(c *gin.Context) {
 	_ = c.ShouldBind(&q)
 
 	svc := services.ConfigServiceInstance()
-	list, err := svc.SelectConfigList(&q)
+	list, err := svc.SelectConfigList(&q, rangeQueryParams(c))
 	if err != nil {
 		panic(exception.NewBizError(err.Error()))
 	}
@@ -70,9 +70,10 @@ func SysConfigGetInfo(c *gin.Context) {
 }
 
 // SysConfigGetKey 根据参数键名查询参数值（对应 getConfigKey：GET /system/config/configKey/{configKey}）
+// Java 版 success(String) 命中 msg 重载，前端读取的是 response.msg，此处保持一致
 func SysConfigGetKey(c *gin.Context) {
 	svc := services.ConfigServiceInstance()
-	response.SuccessData(svc.SelectConfigByKey(c.Param("configKey"))).WriteJson(c)
+	response.SuccessMsg(svc.SelectConfigByKey(c.Param("configKey"))).WriteJson(c)
 }
 
 // SysConfigAdd 新增参数配置（对应 add：POST /system/config）

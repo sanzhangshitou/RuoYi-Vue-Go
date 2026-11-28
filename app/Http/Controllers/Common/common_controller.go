@@ -29,7 +29,8 @@ func CommonUpload(c *gin.Context) {
 		response.ErrorMsg("上传文件不能为空").WriteJson(c)
 		return
 	}
-	filePath := config.AppConfig().Ruoyi.Profile
+	// 对应 RuoYiConfig.getUploadPath：profile + "/upload"
+	filePath := filepath.Join(config.AppConfig().Ruoyi.Profile, "upload")
 	fileName, err := fileutil.Upload(filePath, file)
 	if err != nil {
 		response.ErrorMsg(err.Error()).WriteJson(c)
@@ -51,7 +52,8 @@ func CommonUploads(c *gin.Context) {
 		return
 	}
 	files := form.File["files"]
-	filePath := config.AppConfig().Ruoyi.Profile
+	// 对应 RuoYiConfig.getUploadPath：profile + "/upload"
+	filePath := filepath.Join(config.AppConfig().Ruoyi.Profile, "upload")
 
 	var urls, fileNames, newFileNames, originalFilenames []string
 	for _, file := range files {

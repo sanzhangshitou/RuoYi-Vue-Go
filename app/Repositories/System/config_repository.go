@@ -32,8 +32,8 @@ func (r *ConfigRepo) SelectConfigByKey(key string) string {
 	return value
 }
 
-// SelectConfigList 列表（含模糊条件）
-func (r *ConfigRepo) SelectConfigList(q *models.SysConfig) ([]models.SysConfig, error) {
+// SelectConfigList 列表（含模糊条件与创建时间范围）
+func (r *ConfigRepo) SelectConfigList(q *models.SysConfig, params map[string]string) ([]models.SysConfig, error) {
 	tx := r.db.Model(&models.SysConfig{})
 	if q.ConfigName != "" {
 		tx.Where("config_name like ?", "%"+q.ConfigName+"%")
@@ -43,6 +43,12 @@ func (r *ConfigRepo) SelectConfigList(q *models.SysConfig) ([]models.SysConfig, 
 	}
 	if q.ConfigKey != "" {
 		tx.Where("config_key like ?", "%"+q.ConfigKey+"%")
+	}
+	if params["beginTime"] != "" {
+		tx = tx.Where("date_format(create_time,'%Y%m%d') >= date_format(?, '%Y%m%d')", params["beginTime"])
+	}
+	if params["endTime"] != "" {
+		tx = tx.Where("date_format(create_time,'%Y%m%d') <= date_format(?, '%Y%m%d')", params["endTime"])
 	}
 	var list []models.SysConfig
 	err := tx.Order("config_id").Find(&list).Error

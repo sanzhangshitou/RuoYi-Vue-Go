@@ -72,6 +72,29 @@ func GetInfo(c *gin.Context) {
 	ajax.WriteJson(c)
 }
 
+// UnlockScreen 解锁屏幕（对应 SysIndexController.unlockScreen：POST /unlockscreen）
+func UnlockScreen(c *gin.Context) {
+	var body struct {
+		Password string `json:"password"`
+	}
+	_ = c.ShouldBindJSON(&body)
+	if body.Password == "" {
+		response.ErrorMsg("密码不能为空").WriteJson(c)
+		return
+	}
+	loginUser := middleware.GetLoginUser(c)
+	user, err := services.NewSysUserService().SelectUserByUserName(loginUser.User.UserName)
+	if err != nil || user == nil {
+		response.ErrorMsg("服务器超时，请重新登录").WriteJson(c)
+		return
+	}
+	if !auth.Matches(body.Password, user.Password) {
+		response.ErrorMsg("密码错误，请重新输入").WriteJson(c)
+		return
+	}
+	response.SuccessMsg("解锁成功").WriteJson(c)
+}
+
 // GetRouters 获取路由信息（对应 SysLoginController.getRouters：GET /getRouters）
 func GetRouters(c *gin.Context) {
 	loginUser := middleware.GetLoginUser(c)

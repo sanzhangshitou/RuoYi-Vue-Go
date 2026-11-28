@@ -108,5 +108,65 @@
 2. 服务器监控 CPU 总使用率误用累计 tick 数（已改为 `1 - idle/total`，实测 23.03% 合理）
 3. 登录日志 `status` 误写 `Success/Error`（表字段 char(1)）导致插入失败，已映射为 `0/1`
 4. 登录日志未记录浏览器/操作系统，已改为从请求 User-Agent 解析
+5. 验证码乱码 / 前端无法显示 / 尺寸过宽：
+   - base64Captcha 默认在 9 种艺术花体中随机选字体，已固定为 `wqy-microhei` 清晰字体
+   - 尺寸与 Java 版 `CaptchaConfig` 对齐：**160×60**（此前误设 200×48），
+     数学验证码无噪点（对应 Kaptcha `NoNoise`），字符验证码保留少量噪点，不画干扰线
+   - 返回格式与 Java 版对齐：`img` 为**裸 base64（JPEG）**，不含 `data:image/...;base64,` 前缀；
+     前端 RuoYi-Vue3 会自行拼接 `data:image/gif;base64,`（此前返回完整 data URI 导致重复前缀无法显示）
+6. 端口占用时 `go run main.go` 静默退出：已改为先 `net.Listen` 绑定端口，失败时打印明确错误并以非 0 退出
+7. 「用户管理」等菜单页面一直显示“正在加载页面，请稍候！”：
+   - 根因：`BuildMenus` 的 `newMetaVo` 无条件把菜单 `path` 写入 `meta.link`，而 Java 版 `MetaVo(title, icon, noCache, link)`
+     仅在 `StringUtils.ishttp(link)` 成立（http/https 外链）时才赋值
+   - 前端 `AppMain.vue` 以 `route.meta.link` 判定内链，`link` 非空则不渲染组件，改由 `IframeToggle` 用该地址渲染 iframe
+     （地址是 `user` 这种相对路径，故 iframe 永远加载不出来）
+   - 已修复：`newMetaVo` 仅在 `isHTTP(link)` 时赋值 `Link`；修复后 `/getRouters` 普通菜单不再返回 `link`，用户管理/角色管理页面正常出数据
+
+### 第二轮全面审计与修复（2026-11-28，对照 Java 原版逐模块核对）
+
+已修复（均已编译 + 接口实测）：
+
+1. `/unlockscreen` 缺失导致锁屏无法解锁：新增 `POST /unlockscreen`（校验密码，文案与 `SysIndexController` 一致）
+2. 登录 IP 黑名单规则不一致：改为按 `;` 分隔，支持 `*` 通配与 `a-b` 网段（对应 `IpUtils.isMatchedIp`），文案改为「很遗憾，访问IP已被列入系统黑名单」
+3. 权限拒绝返回 code 500 → 改为 403（对应 `GlobalExceptionHandler`）；401 文案补上请求 URI
+4. 无权限用户 `roles/permissions`、`getRouters`.`data` 返回 `null` → 改为空数组（避免前端 `filterAsyncRouter(null)` / `permissions.some` 报错）
+5. Excel 导出空文件（定时任务、调度日志）：`Export` 目标工作表不存在时先建表；实测导出 6KB+
+6. 角色「改状态 / 改数据权限」会把 `role_sort`、父子联动重置为 0：改为先按主键回填原值再更新（对应 Mapper 的 null 判断）
+7. 公告/参数新增 `create_time` 为 NULL：服务层写入当前时间；公告修改不再清空 `remark`、`update_time` 改为 `sysdate()`
+8. 字典类型改名不同步字典数据：旧值改为按 `dict_id` 查询（对应 `updateDictDataType`）；删除提示改为 `字典名称已分配,不能删除`
+9. 字典/参数/公告/字典数据/定时任务缺少 Bean Validation：补齐非空校验（文案与 Java 实体注解一致，含 `Cron执行表达式不能为空`）
+10. 列表筛选条件失效：`SysConfig/SysDictType/SysDictData/SysNotice` 缺少 `form` 标签导致 `ShouldBind` 取不到查询参数（实测参数/字典/公告按名称筛选均无效），已补齐
+11. 公告新增报 `Unknown column 'is_read'`：`IsRead` 改为只读列 `gorm:"column:is_read;->"`
+12. 定时任务列表缺 `nextValidTime`：按 cron 计算并随列表/详情返回（格式 `yyyy-MM-dd HH:mm:ss`）
+13. 菜单列表多过滤 `sys_role.status = 0`：与 `selectMenuListByUserId` 对齐移除
+14. 参数列表缺少创建时间区间筛选：补 `params[beginTime]/params[endTime]`
+15. 操作日志：失败操作（panic）不再丢失（status=1 + errorMsg），请求参数剔除 `password/oldPassword/newPassword/confirmPassword`
+16. 上传目录少 `/upload`：上传路径改为 `profile/upload`，访问地址 `/profile/upload/...`（对应 `RuoYiConfig.getUploadPath`）
+
+仍存在的已知差异（未改，影响较小或需重构）：
+
+- 字典/参数/公告列表为内存分页，且忽略 `orderByColumn/isAsc`；Java 用 PageHelper 支持排序
+- cron 表达式不支持 `W/#/LW`；misfire 策略未实现（固定按当前时间重算）；`invokeTarget` 白名单比 Java 严格（未放行 `com.ruoyi` 前缀 Bean）
+- 时间字段 JSON 输出 RFC3339（Java 为 `yyyy-MM-dd HH:mm:ss`），列表经 `parseTime` 正常，详情弹窗显示格式不同
+- 操作日志 `method` 记录路由模板（Java 为 `类.方法`），未记录 `jsonResult`
+- 验证码关闭时仍生成 `uuid/img` 并写 Redis（Java 直接返回 `captchaEnabled=false`）
+- 无效 token 调 `/logout` 返回 401（Java 恒 200）；IP 解析未兼容 `Proxy-Client-IP` 等请求头
+- 服务器监控 `cpu.total`、`jvm.version`、`osName` 等取值与 Java 不同（页面未展示）
+- 公告删除 0 行时恒返回成功；用户详情不存在时省略 `data` 字段；操作日志 `businessType=0` 无法作为筛选项
 
 > 说明：当前数据库中「系统工具」「若依官网」及监控部分子菜单 `status=1`（停用），因此 `/getRouters` 只返回「系统管理」「系统监控」两个顶级路由，属数据状态而非代码问题。
+
+### 按 Webman 版本裁剪（2026-11-28）
+
+Webman 版未实现、且前端菜单已隐藏的模块，Go 版同步移除（`Excel 导入导出` 属于页面按钮级功能，本次保留）：
+
+- **定时任务 / 调度日志**：删除 `routes/monitor_job.go`、`app/Console`（调度器/cron 解析/任务注册表）、
+  `app/Services/Quartz`、`app/Repositories/Quartz`、两个任务控制器及 `SysJob` / `SysJobLog` 模型；
+  `bootstrap` 不再初始化调度器
+- **服务器监控**：删除 `/monitor/server` 路由、`server_cache_controller.go` 中的服务监控实现、
+  `server_service.go`、`sysinfo_{linux,windows,other}.go`、`Entities/server.go`
+- **缓存监控**：删除 `/monitor/cache*` 7 个路由、`cache_service.go`、`Entities/sys_cache.go`
+- `README.md` 功能与目录说明已同步；数据库中的 `sys_job`、`sys_job_log` 表与相关菜单/权限保留（不影响运行，可后续按需清理）
+
+验证：`go build ./...`、`go vet ./...` 通过；`/monitor/job*`、`/monitor/server`、`/monitor/cache*` 返回 404，
+其余系统管理、个人中心、在线用户、操作日志、登录日志、公告、通用上传下载接口全部 200。

@@ -8,8 +8,8 @@ import (
 	"ruoyi/app/Http/Middleware"
 )
 
-// RegisterMonitorRoutes 注册监控模块路由（登录日志/操作日志/在线用户/服务器/缓存）
-// authGroup 为需要登录的路由组
+// RegisterMonitorRoutes 注册监控模块路由（登录日志/操作日志/在线用户）
+// 服务器监控、缓存监控在 Webman 版本中未实现（对应菜单已隐藏），此处不提供
 func RegisterMonitorRoutes(authGroup *gin.RouterGroup) {
 	monitor := authGroup.Group("/monitor")
 
@@ -45,20 +45,5 @@ func RegisterMonitorRoutes(authGroup *gin.RouterGroup) {
 		online.GET("/list", middleware.HasPermi("monitor:online:list"), controllers.SysUserOnlineList)
 		online.DELETE("/:tokenId", middleware.HasPermi("monitor:online:forceLogout"),
 			middleware.Log("在线用户", middleware.BizForceLogout), controllers.SysUserOnlineForceLogout)
-	}
-
-	// ---------------- 服务器监控 /monitor/server ----------------
-	monitor.GET("/server", middleware.HasPermi("monitor:server:list"), controllers.ServerGetInfo)
-
-	// ---------------- 缓存监控 /monitor/cache ----------------
-	cache := monitor.Group("/cache")
-	{
-		cache.GET("", middleware.HasPermi("monitor:cache:list"), controllers.CacheGetInfo)
-		cache.GET("/getNames", middleware.HasPermi("monitor:cache:list"), controllers.CacheGetNames)
-		cache.GET("/getKeys/:cacheName", middleware.HasPermi("monitor:cache:list"), controllers.CacheGetKeys)
-		cache.GET("/getValue/:cacheName/:cacheKey", middleware.HasPermi("monitor:cache:list"), controllers.CacheGetValue)
-		cache.DELETE("/clearCacheName/:cacheName", middleware.HasPermi("monitor:cache:list"), controllers.CacheClearCacheName)
-		cache.DELETE("/clearCacheKey/:cacheKey", middleware.HasPermi("monitor:cache:list"), controllers.CacheClearCacheKey)
-		cache.DELETE("/clearCacheAll", middleware.HasPermi("monitor:cache:list"), controllers.CacheClearCacheAll)
 	}
 }

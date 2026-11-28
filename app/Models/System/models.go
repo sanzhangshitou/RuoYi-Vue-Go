@@ -146,10 +146,10 @@ func (SysPost) TableName() string { return "sys_post" }
 
 // SysDictType 字典类型实体
 type SysDictType struct {
-	DictId   int64  `json:"dictId" gorm:"column:dict_id;primaryKey"`
-	DictName string `json:"dictName" gorm:"column:dict_name"`
-	DictType string `json:"dictType" gorm:"column:dict_type"`
-	Status   string `json:"status" gorm:"column:status"`
+	DictId   int64  `json:"dictId" form:"dictId" gorm:"column:dict_id;primaryKey"`
+	DictName string `json:"dictName" form:"dictName" gorm:"column:dict_name"`
+	DictType string `json:"dictType" form:"dictType" gorm:"column:dict_type"`
+	Status   string `json:"status" form:"status" gorm:"column:status"`
 	Base
 }
 
@@ -157,15 +157,15 @@ func (SysDictType) TableName() string { return "sys_dict_type" }
 
 // SysDictData 字典数据实体
 type SysDictData struct {
-	DictCode  int64  `json:"dictCode" gorm:"column:dict_code;primaryKey"`
-	DictSort  int    `json:"dictSort" gorm:"column:dict_sort"`
-	DictLabel string `json:"dictLabel" gorm:"column:dict_label"`
-	DictValue string `json:"dictValue" gorm:"column:dict_value"`
-	DictType  string `json:"dictType" gorm:"column:dict_type"`
-	CssClass  string `json:"cssClass" gorm:"column:css_class"`
-	ListClass string `json:"listClass" gorm:"column:list_class"`
-	IsDefault string `json:"isDefault" gorm:"column:is_default"`
-	Status    string `json:"status" gorm:"column:status"`
+	DictCode  int64  `json:"dictCode" form:"dictCode" gorm:"column:dict_code;primaryKey"`
+	DictSort  int    `json:"dictSort" form:"dictSort" gorm:"column:dict_sort"`
+	DictLabel string `json:"dictLabel" form:"dictLabel" gorm:"column:dict_label"`
+	DictValue string `json:"dictValue" form:"dictValue" gorm:"column:dict_value"`
+	DictType  string `json:"dictType" form:"dictType" gorm:"column:dict_type"`
+	CssClass  string `json:"cssClass" form:"cssClass" gorm:"column:css_class"`
+	ListClass string `json:"listClass" form:"listClass" gorm:"column:list_class"`
+	IsDefault string `json:"isDefault" form:"isDefault" gorm:"column:is_default"`
+	Status    string `json:"status" form:"status" gorm:"column:status"`
 	Base
 }
 
@@ -173,11 +173,11 @@ func (SysDictData) TableName() string { return "sys_dict_data" }
 
 // SysConfig 参数配置实体
 type SysConfig struct {
-	ConfigId    int64  `json:"configId" gorm:"column:config_id;primaryKey"`
-	ConfigName  string `json:"configName" gorm:"column:config_name"`
-	ConfigKey   string `json:"configKey" gorm:"column:config_key"`
-	ConfigValue string `json:"configValue" gorm:"column:config_value"`
-	ConfigType  string `json:"configType" gorm:"column:config_type"`
+	ConfigId    int64  `json:"configId" form:"configId" gorm:"column:config_id;primaryKey"`
+	ConfigName  string `json:"configName" form:"configName" gorm:"column:config_name"`
+	ConfigKey   string `json:"configKey" form:"configKey" gorm:"column:config_key"`
+	ConfigValue string `json:"configValue" form:"configValue" gorm:"column:config_value"`
+	ConfigType  string `json:"configType" form:"configType" gorm:"column:config_type"`
 	Base
 }
 
@@ -185,17 +185,17 @@ func (SysConfig) TableName() string { return "sys_config" }
 
 // SysNotice 通知公告实体
 type SysNotice struct {
-	NoticeId      int64  `json:"noticeId" gorm:"column:notice_id;primaryKey"`
-	NoticeTitle   string `json:"noticeTitle" gorm:"column:notice_title"`
-	NoticeType    string `json:"noticeType" gorm:"column:notice_type"`
+	NoticeId      int64  `json:"noticeId" form:"noticeId" gorm:"column:notice_id;primaryKey"`
+	NoticeTitle   string `json:"noticeTitle" form:"noticeTitle" gorm:"column:notice_title"`
+	NoticeType    string `json:"noticeType" form:"noticeType" gorm:"column:notice_type"`
 	NoticeContent string `json:"noticeContent,omitempty" gorm:"column:notice_content"`
-	Status        string `json:"status" gorm:"column:status"`
+	Status        string `json:"status" form:"status" gorm:"column:status"`
 	// 已读人数/未读数（自定义扩展字段）
 	ReadCount   *int64 `json:"readCount,omitempty" gorm:"-"`
 	UnReadCount *int64 `json:"unReadCount,omitempty" gorm:"-"`
-	// IsRead 当前用户是否已读（公告已读功能，对应 SysNotice 查询列的 isRead）
-	IsRead     bool       `json:"isRead" gorm:"column:is_read"`
-	CreateBy   string     `json:"createBy" gorm:"column:create_by"`
+	// IsRead 当前用户是否已读（公告已读功能，只读列：查询结果映射，不参与增删改）
+	IsRead     bool       `json:"isRead" gorm:"column:is_read;->"`
+	CreateBy   string     `json:"createBy" form:"createBy" gorm:"column:create_by"`
 	CreateTime *time.Time `json:"createTime" gorm:"column:create_time"`
 	UpdateBy   string     `json:"updateBy" gorm:"column:update_by"`
 	UpdateTime *time.Time `json:"updateTime" gorm:"column:update_time"`
@@ -251,36 +251,3 @@ type SysLogininfor struct {
 }
 
 func (SysLogininfor) TableName() string { return "sys_logininfor" }
-
-// SysJob 定时任务实体
-type SysJob struct {
-	JobId          int64      `json:"jobId" gorm:"column:job_id;primaryKey"`
-	JobName        string     `json:"jobName" gorm:"column:job_name"`
-	JobGroup       string     `json:"jobGroup" gorm:"column:job_group"`
-	InvokeTarget   string     `json:"invokeTarget" gorm:"column:invoke_target"`
-	CronExpression string     `json:"cronExpression" gorm:"column:cron_expression"`
-	MisfirePolicy  string     `json:"misfirePolicy" gorm:"column:misfire_policy"`
-	Concurrent     string     `json:"concurrent" gorm:"column:concurrent"`
-	Status         string     `json:"status" gorm:"column:status"`
-	CreateBy       string     `json:"createBy" gorm:"column:create_by"`
-	CreateTime     *time.Time `json:"createTime" gorm:"column:create_time"`
-	UpdateBy       string     `json:"updateBy" gorm:"column:update_by"`
-	UpdateTime     *time.Time `json:"updateTime" gorm:"column:update_time"`
-	Remark         string     `json:"remark" gorm:"column:remark"`
-}
-
-func (SysJob) TableName() string { return "sys_job" }
-
-// SysJobLog 任务日志实体
-type SysJobLog struct {
-	JobLogId      int64      `json:"jobLogId" gorm:"column:job_log_id;primaryKey"`
-	JobName       string     `json:"jobName" gorm:"column:job_name"`
-	JobGroup      string     `json:"jobGroup" gorm:"column:job_group"`
-	InvokeTarget  string     `json:"invokeTarget" gorm:"column:invoke_target"`
-	JobMessage    string     `json:"jobMessage" gorm:"column:job_message"`
-	Status        string     `json:"status" gorm:"column:status"`
-	ExceptionInfo string     `json:"exceptionInfo,omitempty" gorm:"column:exception_info"`
-	CreateTime    *time.Time `json:"createTime" gorm:"column:create_time"`
-}
-
-func (SysJobLog) TableName() string { return "sys_job_log" }

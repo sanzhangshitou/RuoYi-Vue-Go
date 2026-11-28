@@ -2,6 +2,11 @@
 package services
 
 import (
+	"unicode/utf8"
+
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/text"
+
 	models "ruoyi/app/Models/System"
 	repos "ruoyi/app/Repositories/System"
 )
@@ -28,12 +33,25 @@ func (s *SysNoticeService) SelectNoticeById(noticeId int64) (*models.SysNotice, 
 
 // InsertNotice 新增公告（对应 insertNotice）
 func (s *SysNoticeService) InsertNotice(n *models.SysNotice) (int64, error) {
+	validateNotice(n)
+	n.CreateTime = ptrTime()
 	return s.repo.InsertNotice(n)
 }
 
 // UpdateNotice 修改公告（对应 updateNotice）
 func (s *SysNoticeService) UpdateNotice(n *models.SysNotice) (int64, error) {
+	validateNotice(n)
 	return s.repo.UpdateNotice(n)
+}
+
+// validateNotice 必填与长度校验（对应 SysNotice.noticeTitle 上的 @NotBlank/@Size）
+func validateNotice(n *models.SysNotice) {
+	if text.IsEmpty(n.NoticeTitle) {
+		panic(exception.NewBizError("公告标题不能为空"))
+	}
+	if utf8.RuneCountInString(n.NoticeTitle) > 50 {
+		panic(exception.NewBizError("公告标题不能超过50个字符"))
+	}
 }
 
 // DeleteNoticeByIds 批量删除公告（对应 deleteNoticeByIds）

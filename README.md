@@ -8,8 +8,7 @@
 - **登录认证**：JWT（HS512）+ Redis 会话（30 分钟过期、剩余 20 分钟自动续期）、图形验证码、密码错误锁定
 - **系统管理**：用户、角色、菜单、部门、岗位、字典、参数、通知公告（含已读记录）、个人信息
 - **数据权限**：全部 / 自定义 / 本部门 / 本部门及以下 / 仅本人 五种范围
-- **系统监控**：在线用户（含强退）、服务器监控（CPU/内存/磁盘）、缓存监控、操作日志、登录日志
-- **定时任务**：兼容 Quartz cron 语法的秒级调度器，任务持久化于 `sys_job`
+- **系统监控**：在线用户（含强退）、操作日志、登录日志
 - **通用能力**：Excel 导入导出、文件上传下载、头像上传
 - **中间件**：鉴权、权限校验、操作日志、防重复提交、限流、XSS 过滤、CORS
 
@@ -25,22 +24,20 @@
 | 验证码 | base64Captcha（math / char） |
 | Excel | [excelize](https://github.com/qax-os/excelize) |
 | 日志 | zap + lumberjack |
-| 定时任务 | 自研秒级调度器（Quartz 语法兼容） |
 
 ## 目录结构
 
 ```
 .
 ├── app
-│   ├── Console              # 定时任务调度器与任务注册表
-│   ├── Entities             # 视图对象（RouterVo / Server / OnlineUser / SysCache…）
+│   ├── Entities             # 视图对象（RouterVo / OnlineUser…）
 │   ├── Http
 │   │   ├── Controllers      # Common / Monitor / System
 │   │   └── Middleware       # 认证、权限、操作日志、限流、XSS、CORS
 │   ├── Infrastructure       # 外部资源适配（db / redisx / captcha / excel / fileutil）
 │   ├── Models               # GORM 模型
 │   ├── Repositories         # 数据访问层
-│   ├── Services             # 业务逻辑（Auth / System / Monitor / Quartz / Async）
+│   ├── Services             # 业务逻辑（Auth / System / Monitor / Async）
 │   └── Support              # 通用支撑组件（response / exception / page / i18n / logger / identity / netx / useragent / text）
 ├── bootstrap                # 应用启动引导
 ├── config                   # Go 配置（types / defaults / load / env）
@@ -106,9 +103,11 @@ config/*.go 默认值  →  项目根目录 .env  →  操作系统环境变量
 | 参数 | `/system/config` | 含 Redis 缓存 |
 | 公告 | `/system/notice` | 含公告已读 |
 | 个人中心 | `/system/user/profile` | 资料、改密、头像 |
-| 监控 | `/monitor/*` | 在线用户、服务器、缓存、操作日志、登录日志 |
-| 定时任务 | `/monitor/job`、`/monitor/jobLog` | 任务与调度日志 |
+| 监控 | `/monitor/*` | 在线用户、操作日志、登录日志 |
 | 通用 | `/common/*` | 上传、下载 |
+
+> 与 Webman 版本对齐：定时任务（`/monitor/job*`）、服务器监控（`/monitor/server`）、
+> 缓存监控（`/monitor/cache*`）未实现，对应菜单已在前端隐藏。
 
 ## 与 Java 版的一致性
 

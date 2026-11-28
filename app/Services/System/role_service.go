@@ -191,7 +191,24 @@ func (s *SysRoleService) UpdateRole(role *models.SysRole) (int64, error) {
 
 // UpdateRoleStatus 修改角色状态（对应 updateRoleStatus）
 func (s *SysRoleService) UpdateRoleStatus(role *models.SysRole) (int64, error) {
+	// 请求体只带 roleId/status：先合并原排序与父子联动配置，
+	// 避免 Java 动态 SQL 中 null 不更新的字段被清零
+	if err := s.mergeRoleConfig(role); err != nil {
+		return 0, err
+	}
 	return s.roleRepo.UpdateRole(role)
+}
+
+// mergeRoleConfig 补齐部分更新（状态/数据权限）时缺失的角色配置字段
+func (s *SysRoleService) mergeRoleConfig(role *models.SysRole) error {
+	existing, err := s.roleRepo.SelectRoleById(role.RoleId)
+	if err != nil || existing == nil {
+		return err
+	}
+	role.RoleSort = existing.RoleSort
+	role.MenuCheckStrictly = existing.MenuCheckStrictly
+	role.DeptCheckStrictly = existing.DeptCheckStrictly
+	return nil
 }
 
 // AuthDataScope 修改数据权限信息（对应 authDataScope，事务）
@@ -199,6 +216,16 @@ func (s *SysRoleService) AuthDataScope(role *models.SysRole) (int64, error) {
 	var rows int64
 	err := s.db.Transaction(func(tx *gorm.DB) error {
 		roleRepo := repos.NewRoleRepo(tx)
+		// 部分更新：保留原排序与父子联动配置
+		existing, err := roleRepo.SelectRoleById(role.RoleId)
+		if err != nil {
+			return err
+		}
+		if existing != nil {
+			role.RoleSort = existing.RoleSort
+			role.MenuCheckStrictly = existing.MenuCheckStrictly
+			role.DeptCheckStrictly = existing.DeptCheckStrictly
+		}
 		// 修改角色信息
 		if _, err := roleRepo.UpdateRole(role); err != nil {
 			return err

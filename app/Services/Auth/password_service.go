@@ -70,7 +70,7 @@ var PermissionSvc = &PermissionService{}
 
 // GetRolePermission 获取角色数据权限（对应 getRolePermission）
 func (s *PermissionService) GetRolePermission(user *models.SysUser) []string {
-	var roles []string
+	roles := make([]string, 0)
 	if user.IsAdmin() {
 		roles = append(roles, SuperAdminRole)
 	} else {
@@ -81,7 +81,7 @@ func (s *PermissionService) GetRolePermission(user *models.SysUser) []string {
 
 // GetMenuPermission 获取菜单数据权限（对应 getMenuPermission）
 func (s *PermissionService) GetMenuPermission(user *models.SysUser) []string {
-	var perms []string
+	perms := make([]string, 0)
 	if user.IsAdmin() {
 		perms = append(perms, AllPermission)
 	} else {

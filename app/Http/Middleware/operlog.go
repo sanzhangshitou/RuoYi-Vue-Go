@@ -2,6 +2,8 @@ package middleware
 
 import (
 	"bytes"
+	"encoding/json"
+	"fmt"
 	"io"
 	"time"
 
@@ -33,6 +35,12 @@ type operLogMeta struct {
 	businessType int
 }
 
+// 排除的敏感字段（对应 LogAspect.EXCLUDE_PROPERTIES）
+var excludeProperties = []string{"password", "oldPassword", "newPassword", "confirmPassword"}
+
+// paramMaxLength 参数最大长度限制（对应 LogAspect.PARAM_MAX_LENGTH）
+const paramMaxLength = 2000
+
 // Log 操作日志中间件（对应 AOP @Log + LogAspect）
 // title 模块名; businessType 业务类型（Biz* 常量）
 func Log(title string, businessType int) gin.HandlerFunc {
@@ -41,25 +49,67 @@ func Log(title string, businessType int) gin.HandlerFunc {
 		meta := operLogMeta{title: title, businessType: businessType}
 		// 先行读取请求参数（对应 RepeatableFilter 可重复读 body）
 		operParam := ""
-		if c.Request.Method != "GET" && c.Request.ContentLength > 0 && c.Request.ContentLength < 2000 {
+		if c.Request.Method != "GET" && c.Request.ContentLength > 0 && c.Request.ContentLength < paramMaxLength {
 			if body, err := c.GetRawData(); err == nil {
-				operParam = string(body)
+				operParam = maskSensitiveParam(string(body))
 				c.Request.Body = io.NopCloser(bytes.NewReader(body))
 			}
 		} else if c.Request.Method == "GET" {
 			operParam = c.Request.URL.RawQuery
 		}
 
+		// 业务异常（panic）时也要落库（对应 LogAspect.afterThrowing：status=1 + errorMsg）
+		defer func() {
+			if r := recover(); r != nil {
+				oper := buildOperLog(c, meta, start, operParam)
+				status := 1
+				oper.Status = &status
+				oper.ErrorMsg = fmt.Sprintf("%v", r)
+				saveOperLog(oper)
+				panic(r)
+			}
+		}()
+
 		c.Next()
 
 		// 同步构建日志快照后异步保存（对应 AsyncManager + AsyncFactory.recordOper；
 		// 避免在 goroutine 中读取 gin.Context）
-		oper := buildOperLog(c, meta, start, operParam)
-		go func() {
-			repo := repos.NewOperLogRepo(dbpkg.DB())
-			_ = repo.InsertOperlog(oper)
-		}()
+		saveOperLog(buildOperLog(c, meta, start, operParam))
 	}
+}
+
+// saveOperLog 异步落库
+func saveOperLog(oper *models.SysOperLog) {
+	go func() {
+		repo := repos.NewOperLogRepo(dbpkg.DB())
+		_ = repo.InsertOperlog(oper)
+	}()
+}
+
+// maskSensitiveParam 剔除密码等敏感字段（对应 excludePropertyPreFilter）
+func maskSensitiveParam(param string) string {
+	if param == "" {
+		return ""
+	}
+	var m map[string]any
+	if err := json.Unmarshal([]byte(param), &m); err != nil {
+		return truncateParam(param)
+	}
+	for _, k := range excludeProperties {
+		delete(m, k)
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return truncateParam(param)
+	}
+	return truncateParam(string(b))
+}
+
+func truncateParam(s string) string {
+	if len(s) > paramMaxLength {
+		return s[:paramMaxLength]
+	}
+	return s
 }
 
 func buildOperLog(c *gin.Context, meta operLogMeta, start time.Time, operParam string) *models.SysOperLog {
@@ -82,11 +132,8 @@ func buildOperLog(c *gin.Context, meta operLogMeta, start time.Time, operParam s
 			oper.DeptName = loginUser.User.Dept.DeptName
 		}
 	}
-	// 操作状态：响应 code==200 视为成功
+	// 操作状态：默认成功（对应 LogAspect 无异常时 status=0；异常时由 defer 置 1）
 	status := 0
-	if c.Writer.Status() != 200 {
-		status = 1
-	}
 	oper.Status = &status
 	oper.OperTime = ptrNowTime()
 	return oper

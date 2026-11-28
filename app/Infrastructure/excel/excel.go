@@ -22,6 +22,14 @@ func Export(c *gin.Context, list any, sheetName, filename string) error {
 	f := excelize.NewFile()
 	defer f.Close()
 
+	// 新建文件默认只有 Sheet1，目标工作表不存在时需先创建（否则写入报 ErrSheetNotExist）
+	if defaultSheet := f.GetSheetName(0); defaultSheet != sheetName {
+		if _, err := f.NewSheet(sheetName); err != nil {
+			return err
+		}
+		_ = f.DeleteSheet(defaultSheet)
+	}
+
 	headers, indices, err := parseTags(list)
 	if err != nil {
 		return err

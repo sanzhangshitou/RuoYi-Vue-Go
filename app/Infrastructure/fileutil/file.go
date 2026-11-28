@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"ruoyi/app/Support/identity"
+	"ruoyi/config"
 )
 
 const (
@@ -86,8 +87,20 @@ func Upload(baseDir string, file *multipart.FileHeader) (string, error) {
 	if err := saveUploadedFile(file, absPath); err != nil {
 		return "", err
 	}
-	// 对应 getPathFileName：/profile/{当前目录}/{文件名}
-	return ResourcePrefix + "/" + fileName, nil
+	// 对应 getPathFileName：/profile/{相对 profile 的目录}/{文件名}
+	return accessPath(baseDir, fileName), nil
+}
+
+// accessPath 生成资源访问路径（对应 FileUploadUtils.getPathFileName）
+// 例：baseDir=D:/ruoyi/uploadPath/upload → /profile/upload/2026/11/28/xxx.png
+func accessPath(baseDir, fileName string) string {
+	root := strings.TrimSuffix(filepath.ToSlash(config.AppConfig().Ruoyi.Profile), "/")
+	dir := filepath.ToSlash(baseDir)
+	rel := strings.Trim(strings.TrimPrefix(dir, root), "/")
+	if rel == "" {
+		return ResourcePrefix + "/" + fileName
+	}
+	return ResourcePrefix + "/" + rel + "/" + fileName
 }
 
 func saveUploadedFile(file *multipart.FileHeader, dst string) error {
@@ -134,7 +147,7 @@ func UploadAvatar(baseDir string, file *multipart.FileHeader) (string, error) {
 	if err := saveUploadedFile(file, absPath); err != nil {
 		return "", err
 	}
-	return ResourcePrefix + "/" + fileName, nil
+	return accessPath(baseDir, fileName), nil
 }
 
 // CheckAllowDownload 校验是否允许下载（对应 FileUtils.checkAllowDownload）

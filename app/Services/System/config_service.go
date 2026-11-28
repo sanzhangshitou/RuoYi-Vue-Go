@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"ruoyi/app/Infrastructure/redisx"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/text"
 
 	models "ruoyi/app/Models/System"
 	repos "ruoyi/app/Repositories/System"
@@ -51,15 +53,35 @@ func (s *ConfigService) SelectCaptchaEnabled() bool {
 }
 
 // SelectConfigList 列表
-func (s *ConfigService) SelectConfigList(q *models.SysConfig) ([]models.SysConfig, error) {
-	return s.repo.SelectConfigList(q)
+func (s *ConfigService) SelectConfigList(q *models.SysConfig, params map[string]string) ([]models.SysConfig, error) {
+	return s.repo.SelectConfigList(q, params)
 }
 
 // InsertConfig 新增
-func (s *ConfigService) InsertConfig(c *models.SysConfig) error { return s.repo.InsertConfig(c) }
+func (s *ConfigService) InsertConfig(c *models.SysConfig) error {
+	validateConfig(c)
+	c.CreateTime = ptrTime()
+	return s.repo.InsertConfig(c)
+}
 
 // UpdateConfig 更新
-func (s *ConfigService) UpdateConfig(c *models.SysConfig) error { return s.repo.UpdateConfig(c) }
+func (s *ConfigService) UpdateConfig(c *models.SysConfig) error {
+	validateConfig(c)
+	return s.repo.UpdateConfig(c)
+}
+
+// validateConfig 必填校验（对应 SysConfig 上的 Bean Validation 注解）
+func validateConfig(c *models.SysConfig) {
+	if text.IsEmpty(c.ConfigName) {
+		panic(exception.NewBizError("参数名称不能为空"))
+	}
+	if text.IsEmpty(c.ConfigKey) {
+		panic(exception.NewBizError("参数键名长度不能为空"))
+	}
+	if text.IsEmpty(c.ConfigValue) {
+		panic(exception.NewBizError("参数键值不能为空"))
+	}
+}
 
 // DeleteConfigByIds 批量删除
 func (s *ConfigService) DeleteConfigByIds(ids []int64) error {

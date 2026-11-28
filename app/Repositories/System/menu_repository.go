@@ -59,8 +59,8 @@ func (r *MenuRepo) SelectMenuList(q *models.SysMenu, userId int64) ([]models.Sys
 		args = append(args, q.Status)
 	}
 	if userId != 1 {
-		// 数据权限：仅查询用户有权限的菜单（与 Java 一致）
-		sql += " and menu_id in (select rm.menu_id from sys_role_menu rm left join sys_user_role ur on ur.role_id = rm.role_id left join sys_role ro on ur.role_id = ro.role_id where ur.user_id = ? and ro.status = 0)"
+		// 数据权限：仅查询用户有权限的菜单（对应 selectMenuListByUserId，Java 未过滤角色状态）
+		sql += " and menu_id in (select rm.menu_id from sys_role_menu rm left join sys_user_role ur on ur.role_id = rm.role_id where ur.user_id = ?)"
 		args = append(args, userId)
 	}
 	var menus []models.SysMenu

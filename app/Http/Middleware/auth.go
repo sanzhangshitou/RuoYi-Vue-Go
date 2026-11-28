@@ -42,7 +42,7 @@ func AuthenticationEntryPoint() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if GetLoginUser(c) == nil {
 			c.AbortWithStatusJSON(http.StatusOK,
-				response.Ajax{response.CodeTag: http.StatusUnauthorized, response.MsgTag: "认证失败，无法访问系统资源"})
+				response.Ajax{response.CodeTag: http.StatusUnauthorized, response.MsgTag: "请求访问：" + c.Request.RequestURI + "，认证失败，无法访问系统资源"})
 			return
 		}
 		c.Next()
@@ -59,7 +59,7 @@ func HasPermi(permission string) gin.HandlerFunc {
 			return
 		}
 		if !hasPermissions(loginUser.Permissions, permission) {
-			panic(exception.NewBizError("没有权限，请联系管理员授权"))
+			panic(exception.NewBizErrorCode(response.Forbidden, "没有权限，请联系管理员授权"))
 		}
 		c.Next()
 	}
@@ -80,7 +80,7 @@ func HasAnyPermi(permissions string) gin.HandlerFunc {
 				return
 			}
 		}
-		panic(exception.NewBizError("没有权限，请联系管理员授权"))
+		panic(exception.NewBizErrorCode(response.Forbidden, "没有权限，请联系管理员授权"))
 	}
 }
 
@@ -99,7 +99,7 @@ func HasRole(role string) gin.HandlerFunc {
 				return
 			}
 		}
-		panic(exception.NewBizError("没有权限，请联系管理员授权"))
+		panic(exception.NewBizErrorCode(response.Forbidden, "没有权限，请联系管理员授权"))
 	}
 }
 

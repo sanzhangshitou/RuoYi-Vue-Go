@@ -6,7 +6,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	console "ruoyi/app/Console"
 	"ruoyi/app/Infrastructure/db"
 	"ruoyi/app/Infrastructure/redisx"
 	"ruoyi/app/Support/exception"
@@ -30,9 +29,6 @@ func Bootstrap() *gin.Engine {
 	// 初始化数据库与 Redis
 	db.Init()
 	redisx.Init()
-
-	// 初始化定时任务调度器（对应 SysJobServiceImpl.init 的 @PostConstruct）
-	console.Init()
 
 	// gin 引擎（对应 Spring MVC + Security 过滤器链）
 	gin.SetMode(gin.ReleaseMode)

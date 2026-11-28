@@ -3,6 +3,7 @@ package repositories
 
 import (
 	"database/sql"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -57,18 +58,33 @@ func (r *NoticeRepo) InsertNotice(n *models.SysNotice) (int64, error) {
 	return n.NoticeId, err
 }
 
-// UpdateNotice 修改公告
+// UpdateNotice 修改公告（对应 SysNoticeMapper.updateNotice：动态列 + update_time=sysdate()，不改 remark）
 func (r *NoticeRepo) UpdateNotice(n *models.SysNotice) (int64, error) {
-	result := r.db.Model(&models.SysNotice{}).Where("notice_id = ?", n.NoticeId).
-		Updates(map[string]any{
-			"notice_title":   n.NoticeTitle,
-			"notice_type":    n.NoticeType,
-			"notice_content": n.NoticeContent,
-			"status":         n.Status,
-			"update_by":      n.UpdateBy,
-			"update_time":    n.UpdateTime,
-			"remark":         n.Remark,
-		})
+	sets := []string{}
+	args := []any{}
+	if n.NoticeTitle != "" {
+		sets = append(sets, "notice_title = ?")
+		args = append(args, n.NoticeTitle)
+	}
+	if n.NoticeType != "" {
+		sets = append(sets, "notice_type = ?")
+		args = append(args, n.NoticeType)
+	}
+	if n.NoticeContent != "" {
+		sets = append(sets, "notice_content = ?")
+		args = append(args, n.NoticeContent)
+	}
+	if n.Status != "" {
+		sets = append(sets, "status = ?")
+		args = append(args, n.Status)
+	}
+	if n.UpdateBy != "" {
+		sets = append(sets, "update_by = ?")
+		args = append(args, n.UpdateBy)
+	}
+	sets = append(sets, "update_time = sysdate()")
+	args = append(args, n.NoticeId)
+	result := r.db.Exec("update sys_notice set "+strings.Join(sets, ", ")+" where notice_id = ?", args...)
 	return result.RowsAffected, result.Error
 }
 

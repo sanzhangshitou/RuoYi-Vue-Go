@@ -28,15 +28,14 @@ func Register(r *gin.Engine) {
 		auth.POST("/logout", controllers.Logout)
 		auth.GET("/getInfo", controllers.GetInfo)
 		auth.GET("getRouters", controllers.GetRouters)
+		auth.POST("/unlockscreen", controllers.UnlockScreen)
 
 		// 系统管理（用户/角色/菜单/部门/岗位）
 		RegisterSystemRoutes(auth)
 		// 系统管理扩展（字典/参数/公告/个人中心）
 		RegisterSystemExtraRoutes(auth)
-		// 监控（登录日志/操作日志/在线用户/服务器/缓存）
+		// 监控（登录日志/操作日志/在线用户）
 		RegisterMonitorRoutes(auth)
-		// 定时任务与调度日志
-		RegisterJobRoutes(auth)
 		// 通用上传下载
 		RegisterCommonRoutes(auth)
 	}

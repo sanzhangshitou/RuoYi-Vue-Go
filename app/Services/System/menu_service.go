@@ -302,7 +302,7 @@ func (s *MenuService) SelectMenuTreeByUserId(userId int64) ([]models.SysMenu, er
 
 // BuildMenus 构建前端路由所需要的菜单（对应 buildMenus）
 func (s *MenuService) BuildMenus(menus []models.SysMenu) []*entities.RouterVo {
-	var routers []*entities.RouterVo
+	routers := make([]*entities.RouterVo, 0)
 	for i := range menus {
 		menu := &menus[i]
 		router := &entities.RouterVo{
@@ -331,7 +331,6 @@ func (s *MenuService) BuildMenus(menus []models.SysMenu) []*entities.RouterVo {
 			router.Children = []*entities.RouterVo{children}
 		} else if menu.ParentId == menuRootId && s.isInnerLink(menu) {
 			// 一级内链菜单
-			router.Meta = newMetaVo(menu.MenuName, menu.Icon, false, "")
 			router.Meta = &entities.MetaVo{Title: menu.MenuName, Icon: menu.Icon}
 			router.Path = "/"
 			routerPath := s.innerLinkReplaceEach(menu.Path)
@@ -348,8 +347,15 @@ func (s *MenuService) BuildMenus(menus []models.SysMenu) []*entities.RouterVo {
 	return routers
 }
 
+// newMetaVo 构建路由显示信息（对应 MetaVo(title, icon, noCache, link)）
+// Java 版仅在 link 为 http(s) 地址时才赋值，否则为 null；
+// 若把普通菜单地址写入 link，前端 AppMain 会判定为内链而不渲染组件（一直转圈）。
 func newMetaVo(title, icon string, noCache bool, link string) *entities.MetaVo {
-	return &entities.MetaVo{Title: title, Icon: icon, NoCache: noCache, Link: link}
+	meta := &entities.MetaVo{Title: title, Icon: icon, NoCache: noCache}
+	if isHTTP(link) {
+		meta.Link = link
+	}
+	return meta
 }
 
 // getRouteName 获取路由名称（对应 getRouteName(menu)）

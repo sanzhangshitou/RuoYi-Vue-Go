@@ -6,6 +6,7 @@ import (
 
 	"ruoyi/app/Infrastructure/redisx"
 	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/text"
 
 	models "ruoyi/app/Models/System"
 	repos "ruoyi/app/Repositories/System"
@@ -50,19 +51,45 @@ func (s *DictTypeService) CheckDictTypeUnique(t *models.SysDictType) bool {
 
 // InsertDictType 新增字典类型（对应 insertDictType）
 func (s *DictTypeService) InsertDictType(t *models.SysDictType) (int64, error) {
+	validateDictType(t)
 	t.CreateTime = ptrTime()
 	return s.repo.InsertDictType(t)
 }
 
+// validateDictType 必填校验（对应 SysDictType 上的 Bean Validation 注解）
+func validateDictType(t *models.SysDictType) {
+	if text.IsEmpty(t.DictName) {
+		panic(exception.NewBizError("字典名称不能为空"))
+	}
+	if text.IsEmpty(t.DictType) {
+		panic(exception.NewBizError("字典类型不能为空"))
+	}
+}
+
+// validateDictData 必填校验（对应 SysDictData 上的 Bean Validation 注解）
+func validateDictData(d *models.SysDictData) {
+	if text.IsEmpty(d.DictLabel) {
+		panic(exception.NewBizError("字典标签不能为空"))
+	}
+	if text.IsEmpty(d.DictValue) {
+		panic(exception.NewBizError("字典键值不能为空"))
+	}
+	if text.IsEmpty(d.DictType) {
+		panic(exception.NewBizError("字典类型不能为空"))
+	}
+}
+
 // UpdateDictType 修改字典类型（对应 updateDictType，同时刷新相关缓存）
 func (s *DictTypeService) UpdateDictType(t *models.SysDictType) (int64, error) {
-	old := s.repo.SelectDictTypeByType(t.DictType)
+	validateDictType(t)
+	// 旧值必须按主键查询：按新编码查时改名场景恒为 nil，导致字典数据不同步
+	old, _ := s.repo.SelectDictTypeById(t.DictId)
 	t.UpdateTime = ptrTime()
 	rows, err := s.repo.UpdateDictType(t)
 	if err != nil {
 		return rows, err
 	}
-	// 类型变更：更新字典数据中的 dict_type 并清理缓存（对应 DictUtils.removeDictCache）
+	// 类型变更：更新字典数据中的 dict_type 并清理缓存（对应 updateDictDataType）
 	if old != nil && old.DictType != t.DictType {
 		_ = s.repo.UpdateDictDataByType(t.DictType, old.DictType)
 		redisx.DeleteObject(dictCacheKey(old.DictType))
@@ -80,7 +107,7 @@ func (s *DictTypeService) DeleteDictTypeByIds(dictIds []int64) error {
 			continue
 		}
 		if s.repo.CountDictDataByType(t.DictType) > 0 {
-			panic(exception.NewBizError(t.DictType + "已分配，不能删除"))
+			panic(exception.NewBizError(t.DictName + "已分配,不能删除"))
 		}
 		types = append(types, t.DictType)
 	}
@@ -160,6 +187,7 @@ func (s *DictDataService) SelectDictDataById(dictCode int64) (*models.SysDictDat
 
 // InsertDictData 新增字典数据（对应 insertDictData，写入后刷新缓存）
 func (s *DictDataService) InsertDictData(d *models.SysDictData) (int64, error) {
+	validateDictData(d)
 	d.CreateTime = ptrTime()
 	code, err := s.repo.InsertDictData(d)
 	if err == nil {
@@ -170,6 +198,7 @@ func (s *DictDataService) InsertDictData(d *models.SysDictData) (int64, error) {
 
 // UpdateDictData 修改字典数据（对应 updateDictData，写入后刷新缓存）
 func (s *DictDataService) UpdateDictData(d *models.SysDictData) (int64, error) {
+	validateDictData(d)
 	d.UpdateTime = ptrTime()
 	// 类型可能变更，旧类型缓存一并清理
 	old, _ := s.repo.SelectDictDataById(d.DictCode)

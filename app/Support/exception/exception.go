@@ -18,6 +18,9 @@ type BizError struct {
 
 func NewBizError(msg string) *BizError { return &BizError{Code: response.CodeError, Msg: msg} }
 
+// NewBizErrorCode 指定状态码的业务异常（对应 Java 版带 HttpStatus 的 AjaxResult.error）
+func NewBizErrorCode(code int, msg string) *BizError { return &BizError{Code: code, Msg: msg} }
+
 func NewBizErrorf(format string, a ...any) *BizError {
 	return &BizError{Code: response.CodeError, Msg: fmt.Sprintf(format, a...)}
 }
@@ -37,7 +40,7 @@ var (
 	ErrUserNotExists          = NewBizError("登录用户不存在")
 	ErrCaptcha                = NewBizError("验证码错误")
 	ErrCaptchaExpire          = NewBizError("验证码已失效")
-	ErrBlackList              = NewBizError("很抱歉，您的IP已经被列入系统黑名单")
+	ErrBlackList              = NewBizError("很遗憾，访问IP已被列入系统黑名单")
 )
 
 // Handler 全局异常处理（对应 Java 版 GlobalExceptionHandler）。
