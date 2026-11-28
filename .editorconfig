@@ -1,0 +1,30 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Go 源码使用 Tab 缩进（gofmt 规范）
+[*.go]
+indent_style = tab
+indent_size = 4
+
+# Markdown 保留行尾空格（用于换行）
+[*.{md,markdown}]
+trim_trailing_whitespace = false
+
+# Makefile 必须使用 Tab
+[Makefile]
+indent_style = tab
+
+# Windows 脚本换行
+[*.{bat,cmd,ps1}]
+end_of_line = crlf
+
+# JSON / SQL
+[*.{json,sql}]
+indent_size = 2

@@ -1,0 +1,39 @@
+# 默认：自动识别文本文件，统一使用 LF 换行
+* text=auto eol=lf
+
+# Go 源码与模块文件
+*.go      text eol=lf
+*.mod     text eol=lf
+*.sum     text eol=lf
+*.md      text eol=lf
+*.env     text eol=lf
+.env.example text eol=lf
+
+# Windows 脚本使用 CRLF
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+*.ps1     text eol=crlf
+
+# 二进制文件（避免换行/合并处理）
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+*.xlsx  binary
+*.xls   binary
+*.exe   binary
+*.dll   binary
+*.so    binary
+*.woff  binary
+*.woff2 binary
+
+# 生成的依赖锁文件在代码审查中折叠显示
+go.sum linguist-generated=true
+
+# 文档与 SQL 不计入语言统计（可选）
+*.sql linguist-documentation=true
