@@ -6,8 +6,8 @@ import (
 
 	"gorm.io/gorm"
 
-	dbpkg "ruoyi/pkg/db"
-	"ruoyi/pkg/page"
+	dbpkg "ruoyi/app/Infrastructure/db"
+	"ruoyi/app/Support/page"
 
 	"ruoyi/app/Console"
 	models "ruoyi/app/Models/System"

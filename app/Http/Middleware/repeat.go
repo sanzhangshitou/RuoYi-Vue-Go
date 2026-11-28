@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/redisx"
+	"ruoyi/app/Infrastructure/redisx"
+	"ruoyi/app/Support/exception"
 )
 
 // RepeatSubmit 防重复提交中间件（对应 @RepeatSubmit + SameUrlDataInterceptor）

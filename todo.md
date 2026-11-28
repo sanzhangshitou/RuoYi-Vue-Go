@@ -2,23 +2,24 @@
 
 将 RuoYi-Vue-Java 3.9.2 用 Go（Gin + GORM）重写，分层布局参考 Laravel：
 `app/Http/Controllers`、`app/Http/Middleware`、`app/Models`、`app/Repositories`、`app/Services`、
-`app/Entities`、`app/Console`、`routes/`、`bootstrap/`、`config/`、`database/sql`、`pkg/`。
+`app/Entities`、`app/Console`、`app/Support`（通用组件）、`app/Infrastructure`（外部资源适配）、
+`routes/`、`bootstrap/`、`config/`、`database/sql`。
 
 ## 技术选型对照
 
 | Java 组件 | Go 实现 |
 |---|---|
 | Spring Boot + Spring MVC | gin |
-| MyBatis + PageHelper | GORM + `pkg/page` 分页封装 |
+| MyBatis + PageHelper | GORM + `app/Support/page` 分页封装 |
 | Spring Security + JWT (HS512) | gin 中间件 + `golang-jwt/jwt/v5`（密钥与 Java 完全一致：SHA512(secret)） |
-| Redis (Lettuce) | `go-redis/v9`（`pkg/redisx`） |
+| Redis (Lettuce) | `go-redis/v9`（`app/Infrastructure/redisx`） |
 | Kaptcha 验证码 | `base64Captcha`（math/char，逻辑同 KaptchaTextCreator） |
-| POI Excel | `excelize`（`pkg/excel`，`excel:"列名"` 标签替代 @Excel） |
+| POI Excel | `excelize`（`app/Infrastructure/excel`，`excel:"列名"` 标签替代 @Excel） |
 | Quartz 定时任务 | 自研秒级调度器 `app/Console`（cron 解析兼容 Quartz 语法）+ `sys_job` 持久化 |
 | oshi 服务器监控 | gopsutil/v3 + Go runtime（JVM 字段名保留以兼容前端） |
 | AOP @Log / @DataScope / @RateLimiter / @RepeatSubmit | gin 中间件 + Service 层 SQL 片段拼接 |
 | AsyncManager 线程池 | goroutine（日志先构建快照再异步落库） |
-| i18n messages.properties | `pkg/i18n` 内嵌消息表（key 与 Java 一致） |
+| i18n messages.properties | `app/Support/i18n` 内嵌消息表（key 与 Java 一致） |
 | BCrypt 密码 | `golang.org/x/crypto/bcrypt`（与 Java BCryptPasswordEncoder 互通） |
 
 ## 已完成重写的模块（全部编译 / vet / 单测通过）

@@ -5,9 +5,9 @@ package controllers
 import (
 	"github.com/gin-gonic/gin"
 
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/redisx"
-	"ruoyi/pkg/response"
+	"ruoyi/app/Infrastructure/redisx"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/response"
 
 	entities "ruoyi/app/Entities"
 	auth "ruoyi/app/Services/Auth"

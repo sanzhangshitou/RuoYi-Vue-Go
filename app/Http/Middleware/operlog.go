@@ -7,8 +7,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	dbpkg "ruoyi/pkg/db"
-	"ruoyi/pkg/utils"
+	dbpkg "ruoyi/app/Infrastructure/db"
+	"ruoyi/app/Support/netx"
 
 	models "ruoyi/app/Models/System"
 	repos "ruoyi/app/Repositories/System"
@@ -71,8 +71,8 @@ func buildOperLog(c *gin.Context, meta operLogMeta, start time.Time, operParam s
 		RequestMethod: c.Request.Method,
 		OperatorType:  1, // 后台用户
 		OperUrl:       c.Request.RequestURI,
-		OperIp:        utils.IpAddr(c),
-		OperLocation:  utils.RealAddressByIP(utils.IpAddr(c)),
+		OperIp:        netx.IpAddr(c),
+		OperLocation:  netx.RealAddressByIP(netx.IpAddr(c)),
 		CostTime:      time.Since(start).Milliseconds(),
 		OperParam:     operParam,
 	}

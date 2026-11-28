@@ -10,8 +10,8 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
-	dbpkg "ruoyi/pkg/db"
-	"ruoyi/pkg/logger"
+	dbpkg "ruoyi/app/Infrastructure/db"
+	"ruoyi/app/Support/logger"
 
 	"ruoyi/app/Console/Tasks"
 	models "ruoyi/app/Models/System"

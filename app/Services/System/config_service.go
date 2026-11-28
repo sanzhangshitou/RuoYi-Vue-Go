@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"ruoyi/pkg/redisx"
+	"ruoyi/app/Infrastructure/redisx"
 
 	models "ruoyi/app/Models/System"
 	repos "ruoyi/app/Repositories/System"

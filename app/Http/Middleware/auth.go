@@ -7,8 +7,8 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"ruoyi/app/Services/Auth"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/response"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/response"
 )
 
 const loginUserInfoKey = "LOGIN_USER"

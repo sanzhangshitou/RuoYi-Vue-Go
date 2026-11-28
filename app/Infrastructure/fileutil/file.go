@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"ruoyi/pkg/utils"
+	"ruoyi/app/Support/identity"
 )
 
 const (
@@ -78,7 +78,7 @@ func Upload(baseDir string, file *multipart.FileHeader) (string, error) {
 
 	// 编码文件名（日期目录 + 原文件名 + 序列值 + 后缀，对应 extractFilename）
 	baseName := strings.TrimSuffix(filepath.Base(originalFilename), filepath.Ext(originalFilename))
-	fileName := fmt.Sprintf("%s/%s_%s.%s", DatePath(), baseName, utils.SeqId(), ext)
+	fileName := fmt.Sprintf("%s/%s_%s.%s", DatePath(), baseName, identity.SeqId(), ext)
 	absPath := filepath.Join(baseDir, filepath.FromSlash(fileName))
 	if err := os.MkdirAll(filepath.Dir(absPath), os.ModePerm); err != nil {
 		return "", err
@@ -122,7 +122,7 @@ func UploadAvatar(baseDir string, file *multipart.FileHeader) (string, error) {
 	if !checkAllowedExtension(ext, ImageExtension) {
 		return "", fmt.Errorf("文件[%s]后缀[%s]不正确，请上传%s格式", originalFilename, ext, strings.Join(ImageExtension, ","))
 	}
-	uuid, err := utils.FastUUID()
+	uuid, err := identity.FastUUID()
 	if err != nil {
 		return "", err
 	}

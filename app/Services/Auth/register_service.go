@@ -5,10 +5,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/i18n"
-	"ruoyi/pkg/redisx"
-	"ruoyi/pkg/utils"
+	"ruoyi/app/Infrastructure/redisx"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/i18n"
+	"ruoyi/app/Support/text"
 
 	models "ruoyi/app/Models/System"
 	services "ruoyi/app/Services/System"
@@ -45,9 +45,9 @@ func (s *RegisterService) Register(body *RegisterBody, c *gin.Context) string {
 		msg = "用户名不能为空"
 	case password == "":
 		msg = "用户密码不能为空"
-	case len(username) < utils.UsernameMinLength || len(username) > utils.UsernameMaxLength:
+	case len(username) < text.UsernameMinLength || len(username) > text.UsernameMaxLength:
 		msg = "账户长度必须在2到20个字符之间"
-	case len(password) < utils.PasswordMinLength || len(password) > utils.PasswordMaxLength:
+	case len(password) < text.PasswordMinLength || len(password) > text.PasswordMaxLength:
 		msg = "密码长度必须在5到20个字符之间"
 	default:
 		// 检查用户名唯一
@@ -73,7 +73,7 @@ func (s *RegisterService) Register(body *RegisterBody, c *gin.Context) string {
 
 // ValidateCaptcha 校验验证码（对应 SysRegisterService.validateCaptcha）
 func (s *RegisterService) ValidateCaptcha(username, code, uuid string) {
-	verifyKey := CaptchaCodeKey + utils.Nvl(uuid, "")
+	verifyKey := CaptchaCodeKey + text.Nvl(uuid, "")
 	captcha, ok := redisx.GetCacheStr(verifyKey)
 	redisx.DeleteObject(verifyKey)
 	if !ok {

@@ -5,10 +5,10 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
+	"ruoyi/app/Infrastructure/redisx"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/i18n"
 	"ruoyi/config"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/i18n"
-	"ruoyi/pkg/redisx"
 
 	models "ruoyi/app/Models/System"
 	services "ruoyi/app/Services/System"

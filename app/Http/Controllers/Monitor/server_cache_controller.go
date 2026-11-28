@@ -6,7 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	services "ruoyi/app/Services/Monitor"
-	"ruoyi/pkg/response"
+	"ruoyi/app/Support/response"
 )
 
 // ServerGetInfo 获取服务器相关信息（对应 ServerController.getInfo：GET /monitor/server）

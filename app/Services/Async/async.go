@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	dbpkg "ruoyi/pkg/db"
-	"ruoyi/pkg/utils"
+	dbpkg "ruoyi/app/Infrastructure/db"
+	"ruoyi/app/Support/netx"
 
 	models "ruoyi/app/Models/System"
 	repos "ruoyi/app/Repositories/System"
@@ -32,7 +32,7 @@ func RecordLogininfor(username, status, message string, ip, browser, os string) 
 	info := &models.SysLogininfor{
 		UserName:      username,
 		Ipaddr:        ip,
-		LoginLocation: utils.RealAddressByIP(ip),
+		LoginLocation: netx.RealAddressByIP(ip),
 		Browser:       browser,
 		Os:            os,
 		Status:        logininforStatus(status),

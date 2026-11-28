@@ -8,8 +8,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/utils"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/text"
 
 	entities "ruoyi/app/Entities"
 	models "ruoyi/app/Models/System"
@@ -288,7 +288,7 @@ func (s *SysDeptService) ValidateDept(dept *models.SysDept) {
 	if utf8Len(dept.Phone) > 11 {
 		panic(exception.NewBizError("联系电话长度不能超过11个字符"))
 	}
-	if dept.Email != "" && !utils.EmailValid(dept.Email) {
+	if dept.Email != "" && !text.EmailValid(dept.Email) {
 		panic(exception.NewBizError("邮箱格式不正确"))
 	}
 	if utf8Len(dept.Email) > 50 {

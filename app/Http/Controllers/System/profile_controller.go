@@ -10,13 +10,13 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"ruoyi/app/Http/Middleware"
+	"ruoyi/app/Infrastructure/fileutil"
 	models "ruoyi/app/Models/System"
 	auth "ruoyi/app/Services/Auth"
 	services "ruoyi/app/Services/System"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/response"
 	"ruoyi/config"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/fileutil"
-	"ruoyi/pkg/response"
 )
 
 // SysProfileGet 个人信息（对应 profile：GET /system/user/profile）

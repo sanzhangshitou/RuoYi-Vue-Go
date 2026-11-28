@@ -7,7 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"ruoyi/pkg/response"
+	"ruoyi/app/Support/response"
 )
 
 // 业务异常（对应 Java 版 com.ruoyi.common.exception.ServiceException）

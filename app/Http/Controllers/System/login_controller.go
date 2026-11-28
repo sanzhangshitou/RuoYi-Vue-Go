@@ -7,9 +7,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/response"
-	"ruoyi/pkg/utils"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/identity"
+	"ruoyi/app/Support/response"
+	"ruoyi/app/Support/text"
 
 	"ruoyi/app/Http/Middleware"
 	asyncsvc "ruoyi/app/Services/Async"
@@ -84,7 +85,7 @@ func GetRouters(c *gin.Context) {
 
 // getSysAccountChrtype 获取用户密码自定义配置规则
 func getSysAccountChrtype() string {
-	return utils.Nvl(services.ConfigServiceInstance().SelectConfigByKey("sys.account.chrtype"), "0")
+	return text.Nvl(services.ConfigServiceInstance().SelectConfigByKey("sys.account.chrtype"), "0")
 }
 
 // initPasswordIsModify 检查初始密码是否提醒修改
@@ -109,7 +110,7 @@ func passwordIsExpiration(pwdUpdateDate *time.Time) bool {
 			// 如果从未修改过初始密码，直接提醒过期
 			return true
 		}
-		return utils.DaysBetween(utils.NowTime(), *pwdUpdateDate) > passwordValidateDays
+		return identity.DaysBetween(identity.NowTime(), *pwdUpdateDate) > passwordValidateDays
 	}
 	return false
 }

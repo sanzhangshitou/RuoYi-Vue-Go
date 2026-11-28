@@ -37,13 +37,14 @@
 │   ├── Http
 │   │   ├── Controllers      # Common / Monitor / System
 │   │   └── Middleware       # 认证、权限、操作日志、限流、XSS、CORS
+│   ├── Infrastructure       # 外部资源适配（db / redisx / captcha / excel / fileutil）
 │   ├── Models               # GORM 模型
 │   ├── Repositories         # 数据访问层
-│   └── Services             # 业务逻辑（Auth / System / Monitor / Quartz / Async）
+│   ├── Services             # 业务逻辑（Auth / System / Monitor / Quartz / Async）
+│   └── Support              # 通用支撑组件（response / exception / page / i18n / logger / identity / netx / useragent / text）
 ├── bootstrap                # 应用启动引导
 ├── config                   # Go 配置（types / defaults / load / env）
 ├── database/sql             # 初始化 SQL（表结构与初始数据）
-├── pkg                      # 通用组件（response / exception / page / redisx / excel / captcha…）
 ├── routes                   # 路由注册（web / system / monitor / common）
 ├── .env.example             # 配置模板
 ├── go.mod

@@ -10,8 +10,8 @@ import (
 	"ruoyi/app/Http/Middleware"
 	models "ruoyi/app/Models/System"
 	services "ruoyi/app/Services/System"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/response"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/response"
 )
 
 // SysDeptList 获取部门列表（对应 SysDeptController.list：GET /system/dept/list）

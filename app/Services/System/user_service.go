@@ -9,9 +9,9 @@ import (
 
 	"gorm.io/gorm"
 
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/page"
-	"ruoyi/pkg/utils"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/page"
+	"ruoyi/app/Support/text"
 
 	models "ruoyi/app/Models/System"
 	repos "ruoyi/app/Repositories/System"
@@ -161,7 +161,7 @@ func (s *SysUserService) ValidateUser(user *models.SysUser) {
 	if utf8Len(user.NickName) > 30 {
 		panic(exception.NewBizError("用户昵称长度不能超过30个字符"))
 	}
-	if user.Email != "" && !utils.EmailValid(user.Email) {
+	if user.Email != "" && !text.EmailValid(user.Email) {
 		panic(exception.NewBizError("邮箱格式不正确"))
 	}
 	if utf8Len(user.Email) > 50 {

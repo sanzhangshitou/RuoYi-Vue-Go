@@ -1,4 +1,4 @@
-package utils
+package netx
 
 import (
 	"context"
@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+
+	"ruoyi/app/Support/text"
 )
 
 // AddressEnabled 是否查询 IP 归属地（对应 ruoyi.addressEnabled），由 bootstrap 注入
@@ -42,7 +44,7 @@ func InternalIp(ip string) bool {
 
 // IsMatchedIp 判断 IP 是否匹配黑名单（逗号分隔，支持 * 通配，对应 IpUtils.isMatchedIp）
 func IsMatchedIp(blackStr, ip string) bool {
-	if IsEmpty(blackStr) || IsEmpty(ip) {
+	if text.IsEmpty(blackStr) || text.IsEmpty(ip) {
 		return false
 	}
 	for _, part := range strings.Split(blackStr, ",") {

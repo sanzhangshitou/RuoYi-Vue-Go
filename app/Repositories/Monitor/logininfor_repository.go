@@ -5,7 +5,7 @@ package repositories
 import (
 	"gorm.io/gorm"
 
-	"ruoyi/pkg/page"
+	"ruoyi/app/Support/page"
 
 	models "ruoyi/app/Models/System"
 )

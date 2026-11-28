@@ -10,9 +10,9 @@ import (
 	"ruoyi/app/Http/Middleware"
 	models "ruoyi/app/Models/System"
 	services "ruoyi/app/Services/System"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/response"
-	"ruoyi/pkg/utils"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/response"
+	"ruoyi/app/Support/text"
 )
 
 // SysMenuList 获取菜单列表（对应 SysMenuController.list：GET /system/menu/list）
@@ -172,5 +172,5 @@ func SysMenuRemove(c *gin.Context) {
 
 // isHTTPPath 是否 http(s) 地址（对应 StringUtils.ishttp）
 func isHTTPPath(s string) bool {
-	return utils.IsNotEmpty(s) && (strings.HasPrefix(s, "http://") || strings.HasPrefix(s, "https://"))
+	return text.IsNotEmpty(s) && (strings.HasPrefix(s, "http://") || strings.HasPrefix(s, "https://"))
 }

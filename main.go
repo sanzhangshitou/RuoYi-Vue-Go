@@ -4,9 +4,9 @@ package main
 import (
 	"fmt"
 
+	"ruoyi/app/Support/logger"
 	"ruoyi/bootstrap"
 	"ruoyi/config"
-	"ruoyi/pkg/logger"
 	"ruoyi/routes"
 )
 

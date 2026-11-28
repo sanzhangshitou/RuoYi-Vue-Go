@@ -1,5 +1,5 @@
 // Package utils 通用工具（对应 Java 版 com.ruoyi.common.utils 各工具类）。
-package utils
+package text
 
 import (
 	"regexp"

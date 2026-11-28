@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"ruoyi/pkg/redisx"
+	"ruoyi/app/Infrastructure/redisx"
 
 	entities "ruoyi/app/Entities"
 )

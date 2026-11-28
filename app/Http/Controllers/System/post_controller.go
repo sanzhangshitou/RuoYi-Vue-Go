@@ -6,12 +6,12 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"ruoyi/app/Http/Middleware"
+	"ruoyi/app/Infrastructure/excel"
 	models "ruoyi/app/Models/System"
 	services "ruoyi/app/Services/System"
-	"ruoyi/pkg/excel"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/page"
-	"ruoyi/pkg/response"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/page"
+	"ruoyi/app/Support/response"
 )
 
 // SysPostList 获取岗位列表（对应 SysPostController.list：GET /system/post/list）

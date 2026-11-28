@@ -7,9 +7,9 @@ import (
 
 	"gorm.io/gorm"
 
-	dbpkg "ruoyi/pkg/db"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/utils"
+	dbpkg "ruoyi/app/Infrastructure/db"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/text"
 
 	entities "ruoyi/app/Entities"
 	models "ruoyi/app/Models/System"
@@ -167,7 +167,7 @@ func (s *MenuService) CheckRouteConfigUnique(menu *models.SysMenu) bool {
 	parentId := menu.ParentId
 	path := menu.Path
 	routeName := path
-	if utils.IsNotEmpty(menu.RouteName) {
+	if text.IsNotEmpty(menu.RouteName) {
 		routeName = menu.RouteName
 	}
 	sysMenuList, err := s.repo.SelectMenusByPathOrRouteName(path, routeName)
@@ -179,7 +179,7 @@ func (s *MenuService) CheckRouteConfigUnique(menu *models.SysMenu) bool {
 			dbParentId := sysMenu.ParentId
 			dbPath := sysMenu.Path
 			dbRouteName := dbPath
-			if utils.IsNotEmpty(sysMenu.RouteName) {
+			if text.IsNotEmpty(sysMenu.RouteName) {
 				dbRouteName = sysMenu.RouteName
 			}
 			if strings.EqualFold(path, dbPath) && parentId == dbParentId {
@@ -362,7 +362,7 @@ func (s *MenuService) getRouteName(menu *models.SysMenu) string {
 
 // getRouteName2 获取路由名称，如没有配置路由名称则取路由地址（对应 getRouteName(name, path)）
 func (s *MenuService) getRouteName2(name, path string) string {
-	routerName := utils.Nvl(name, path)
+	routerName := text.Nvl(name, path)
 	return entities.Capitalize(routerName)
 }
 
@@ -386,11 +386,11 @@ func (s *MenuService) getRouterPath(menu *models.SysMenu) string {
 // getComponent 获取组件信息（对应 getComponent）
 func (s *MenuService) getComponent(menu *models.SysMenu) string {
 	component := entities.Layout
-	if utils.IsNotEmpty(menu.Component) && !s.isMenuFrame(menu) {
+	if text.IsNotEmpty(menu.Component) && !s.isMenuFrame(menu) {
 		component = menu.Component
-	} else if utils.IsEmpty(menu.Component) && menu.ParentId != menuRootId && s.isInnerLink(menu) {
+	} else if text.IsEmpty(menu.Component) && menu.ParentId != menuRootId && s.isInnerLink(menu) {
 		component = entities.InnerLink
-	} else if utils.IsEmpty(menu.Component) && s.isParentView(menu) {
+	} else if text.IsEmpty(menu.Component) && s.isParentView(menu) {
 		component = entities.ParentView
 	}
 	return component

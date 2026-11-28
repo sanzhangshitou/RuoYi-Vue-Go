@@ -4,9 +4,9 @@ package services
 import (
 	"time"
 
-	dbpkg "ruoyi/pkg/db"
-	"ruoyi/pkg/page"
-	"ruoyi/pkg/redisx"
+	dbpkg "ruoyi/app/Infrastructure/db"
+	"ruoyi/app/Infrastructure/redisx"
+	"ruoyi/app/Support/page"
 
 	models "ruoyi/app/Models/System"
 	repos "ruoyi/app/Repositories/Monitor"

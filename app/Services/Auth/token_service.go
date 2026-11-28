@@ -7,9 +7,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 
+	"ruoyi/app/Infrastructure/redisx"
+	"ruoyi/app/Support/identity"
+	"ruoyi/app/Support/netx"
+	"ruoyi/app/Support/useragent"
 	"ruoyi/config"
-	"ruoyi/pkg/redisx"
-	"ruoyi/pkg/utils"
 )
 
 // 缓存 key 常量（对应 CacheConstants）
@@ -46,7 +48,7 @@ func signingKey() []byte {
 
 // CreateToken 创建令牌（对应 createToken）
 func (t *TokenService) CreateToken(loginUser *LoginUser, c *gin.Context) (string, error) {
-	uuid, err := utils.FastUUID()
+	uuid, err := identity.FastUUID()
 	if err != nil {
 		return "", err
 	}
@@ -112,11 +114,11 @@ func (t *TokenService) RefreshToken(loginUser *LoginUser) {
 // SetUserAgent 设置用户代理信息（对应 setUserAgent）
 func (t *TokenService) SetUserAgent(loginUser *LoginUser, c *gin.Context) {
 	userAgent := c.GetHeader("User-Agent")
-	ip := utils.IpAddr(c)
+	ip := netx.IpAddr(c)
 	loginUser.Ipaddr = ip
-	loginUser.LoginLocation = utils.RealAddressByIP(ip)
-	loginUser.Browser = utils.Browser(userAgent)
-	loginUser.Os = utils.OperatingSystem(userAgent)
+	loginUser.LoginLocation = netx.RealAddressByIP(ip)
+	loginUser.Browser = useragent.Browser(userAgent)
+	loginUser.Os = useragent.OperatingSystem(userAgent)
 }
 
 // getToken 获取请求 token（对应 getToken）

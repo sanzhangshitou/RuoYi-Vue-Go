@@ -4,8 +4,8 @@ package services
 import (
 	"time"
 
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/redisx"
+	"ruoyi/app/Infrastructure/redisx"
+	"ruoyi/app/Support/exception"
 
 	models "ruoyi/app/Models/System"
 	repos "ruoyi/app/Repositories/System"

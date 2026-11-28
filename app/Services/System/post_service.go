@@ -5,8 +5,8 @@ package services
 import (
 	"fmt"
 
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/page"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/page"
 
 	models "ruoyi/app/Models/System"
 	repos "ruoyi/app/Repositories/System"

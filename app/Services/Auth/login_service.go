@@ -6,11 +6,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	dbpkg "ruoyi/pkg/db"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/i18n"
-	"ruoyi/pkg/redisx"
-	"ruoyi/pkg/utils"
+	dbpkg "ruoyi/app/Infrastructure/db"
+	"ruoyi/app/Infrastructure/redisx"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/i18n"
+	"ruoyi/app/Support/netx"
+	"ruoyi/app/Support/text"
+	"ruoyi/app/Support/useragent"
 
 	repos "ruoyi/app/Repositories/System"
 	"ruoyi/app/Services/Async"
@@ -52,7 +54,7 @@ var LoginSvc = &LoginService{}
 // User-Agent 并解析浏览器/操作系统）
 func recordLogin(c *gin.Context, username, status, message string) {
 	ua := c.GetHeader("User-Agent")
-	async.RecordLogininfor(username, status, message, utils.IpAddr(c), utils.Browser(ua), utils.OperatingSystem(ua))
+	async.RecordLogininfor(username, status, message, netx.IpAddr(c), useragent.Browser(ua), useragent.OperatingSystem(ua))
 }
 
 // Login 登录验证（对应 SysLoginService.login）
@@ -62,7 +64,7 @@ func (s *LoginService) Login(username, password, code, uuid string, c *gin.Conte
 	// 登录前置校验
 	s.LoginPreCheck(username, password, c)
 
-	ip := utils.IpAddr(c)
+	ip := netx.IpAddr(c)
 
 	// 用户验证（对应 UserDetailsServiceImpl.loadUserByUsername + AuthenticationManager）
 	user, err := getUserRepo().SelectUserByUserName(username)
@@ -106,7 +108,7 @@ func (s *LoginService) ValidateCaptcha(username, code, uuid string, c *gin.Conte
 	if !services.ConfigServiceInstance().SelectCaptchaEnabled() {
 		return
 	}
-	verifyKey := CaptchaCodeKey + utils.Nvl(uuid, "")
+	verifyKey := CaptchaCodeKey + text.Nvl(uuid, "")
 	captcha, ok := redisx.GetCacheStr(verifyKey)
 	if !ok {
 		recordLogin(c, username, LoginFail, i18n.Message("user.jcaptcha.expire"))
@@ -121,25 +123,25 @@ func (s *LoginService) ValidateCaptcha(username, code, uuid string, c *gin.Conte
 
 // LoginPreCheck 登录前置校验（对应 loginPreCheck）
 func (s *LoginService) LoginPreCheck(username, password string, c *gin.Context) {
-	ip := utils.IpAddr(c)
+	ip := netx.IpAddr(c)
 	// 用户名或密码为空 错误
 	if username == "" || password == "" {
 		recordLogin(c, username, LoginFail, i18n.Message("not.null"))
 		panic(exception.ErrUserNotExists)
 	}
 	// 密码如果不在指定范围内 错误
-	if len(password) < utils.PasswordMinLength || len(password) > utils.PasswordMaxLength {
+	if len(password) < text.PasswordMinLength || len(password) > text.PasswordMaxLength {
 		recordLogin(c, username, LoginFail, i18n.Message("user.password.not.match"))
 		panic(exception.ErrUserPasswordNotMatch)
 	}
 	// 用户名不在指定范围内 错误
-	if len(username) < utils.UsernameMinLength || len(username) > utils.UsernameMaxLength {
+	if len(username) < text.UsernameMinLength || len(username) > text.UsernameMaxLength {
 		recordLogin(c, username, LoginFail, i18n.Message("user.password.not.match"))
 		panic(exception.ErrUserPasswordNotMatch)
 	}
 	// IP黑名单校验
 	blackStr := services.ConfigServiceInstance().SelectConfigByKey("sys.login.blackIPList")
-	if utils.IsMatchedIp(blackStr, ip) {
+	if netx.IsMatchedIp(blackStr, ip) {
 		recordLogin(c, username, LoginFail, i18n.Message("login.blocked"))
 		panic(exception.ErrBlackList)
 	}

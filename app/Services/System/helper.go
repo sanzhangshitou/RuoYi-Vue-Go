@@ -9,8 +9,8 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 
-	dbpkg "ruoyi/pkg/db"
-	"ruoyi/pkg/exception"
+	dbpkg "ruoyi/app/Infrastructure/db"
+	"ruoyi/app/Support/exception"
 
 	models "ruoyi/app/Models/System"
 )

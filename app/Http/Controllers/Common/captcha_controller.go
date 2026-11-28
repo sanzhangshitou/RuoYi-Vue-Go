@@ -4,13 +4,13 @@ package common
 import (
 	"github.com/gin-gonic/gin"
 
+	captchapkg "ruoyi/app/Infrastructure/captcha"
+	"ruoyi/app/Infrastructure/redisx"
 	services "ruoyi/app/Services/System"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/identity"
+	"ruoyi/app/Support/response"
 	"ruoyi/config"
-	captchapkg "ruoyi/pkg/captcha"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/redisx"
-	"ruoyi/pkg/response"
-	"ruoyi/pkg/utils"
 )
 
 // CaptchaExpiration 验证码有效期（分钟）
@@ -20,7 +20,7 @@ const CaptchaExpiration = 2
 func CaptchaImage(c *gin.Context) {
 	ajax := response.Success()
 	// 生成验证码
-	uuid, err := utils.FastUUID()
+	uuid, err := identity.FastUUID()
 	if err != nil {
 		panic(exception.NewBizError(err.Error()))
 	}

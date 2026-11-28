@@ -6,8 +6,8 @@ import (
 
 	"gorm.io/gorm"
 
-	dbpkg "ruoyi/pkg/db"
-	"ruoyi/pkg/page"
+	dbpkg "ruoyi/app/Infrastructure/db"
+	"ruoyi/app/Support/page"
 
 	models "ruoyi/app/Models/System"
 	repositories "ruoyi/app/Repositories/Quartz"

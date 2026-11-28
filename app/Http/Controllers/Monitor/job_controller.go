@@ -12,12 +12,12 @@ import (
 	"ruoyi/app/Console"
 	tasks "ruoyi/app/Console/Tasks"
 	"ruoyi/app/Http/Middleware"
+	"ruoyi/app/Infrastructure/excel"
 	models "ruoyi/app/Models/System"
 	services "ruoyi/app/Services/Quartz"
-	"ruoyi/pkg/excel"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/page"
-	"ruoyi/pkg/response"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/page"
+	"ruoyi/app/Support/response"
 )
 
 // 调用目标校验常量（对应 com.ruoyi.common.constant.Constants）

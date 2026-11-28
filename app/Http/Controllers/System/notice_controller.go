@@ -10,9 +10,9 @@ import (
 	"ruoyi/app/Http/Middleware"
 	models "ruoyi/app/Models/System"
 	services "ruoyi/app/Services/System"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/page"
-	"ruoyi/pkg/response"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/page"
+	"ruoyi/app/Support/response"
 )
 
 // SysNoticeList 获取通知公告列表（对应 list：GET /system/notice/list）

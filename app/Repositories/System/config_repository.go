@@ -3,8 +3,8 @@ package repositories
 import (
 	"gorm.io/gorm"
 
+	"ruoyi/app/Infrastructure/redisx"
 	models "ruoyi/app/Models/System"
-	"ruoyi/pkg/redisx"
 )
 
 // ConfigRepo 参数配置仓储（对应 SysConfigMapper）

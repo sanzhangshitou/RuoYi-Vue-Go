@@ -13,10 +13,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"ruoyi/app/Infrastructure/fileutil"
+	"ruoyi/app/Support/exception"
+	"ruoyi/app/Support/response"
 	"ruoyi/config"
-	"ruoyi/pkg/exception"
-	"ruoyi/pkg/fileutil"
-	"ruoyi/pkg/response"
 )
 
 // fileDelimiter 多文件返回值分隔符（对应 CommonController.FILE_DELIMITER）
